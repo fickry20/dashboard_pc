@@ -1,0 +1,1674 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#06090f" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <link rel="manifest" href="/manifest.json" />
+  <title>PC Dashboard</title>
+  <style>
+    :root {
+      --bg: #06090f;
+      --surface: rgba(15, 22, 34, 0.72);
+      --surface-solid: #101724;
+      --border: rgba(255, 255, 255, 0.08);
+      --border-strong: rgba(255, 255, 255, 0.14);
+      --text: #eef2f7;
+      --muted: #8b9bb0;
+      --dim: #5d6d82;
+      --cyan: #38bdf8;
+      --violet: #a78bfa;
+      --emerald: #34d399;
+      --teal: #2dd4bf;
+      --amber: #fbbf24;
+      --orange: #fb923c;
+      --rose: #f87171;
+      --radius: 14px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      width: 100%;
+      min-height: 100dvh;
+      background: var(--bg);
+      color: var(--text);
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      overscroll-behavior: none;
+      overflow-x: hidden;
+    }
+
+    body {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+      padding:
+        max(8px, env(safe-area-inset-top))
+        max(10px, env(safe-area-inset-right))
+        max(8px, env(safe-area-inset-bottom))
+        max(10px, env(safe-area-inset-left));
+      background-image:
+        radial-gradient(ellipse 48% 46% at 8% 10%, rgba(56, 189, 248, 0.14), transparent 70%),
+        radial-gradient(ellipse 45% 42% at 92% 12%, rgba(167, 139, 250, 0.13), transparent 70%),
+        radial-gradient(ellipse 50% 42% at 52% 96%, rgba(52, 211, 153, 0.08), transparent 70%);
+    }
+
+    .tabular { font-variant-numeric: tabular-nums; }
+
+    /* Bilah Atas */
+    .topbar {
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      align-items: center;
+      gap: 8px;
+      min-height: 36px;
+      padding: 4px 10px;
+      border-radius: 12px;
+      background: rgba(12, 18, 29, 0.78);
+      border: 1px solid var(--border);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+    }
+
+    .top-left {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+    }
+
+    .live-dot {
+      position: relative;
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: var(--emerald);
+      flex-shrink: 0;
+      box-shadow: 0 0 10px rgba(52, 211, 153, 0.7);
+    }
+
+    .live-dot::after {
+      content: "";
+      position: absolute;
+      inset: -3px;
+      border-radius: 50%;
+      border: 1.5px solid var(--emerald);
+      opacity: 0.6;
+      animation: pulse 2s ease-out infinite;
+    }
+
+    .live-dot.off {
+      background: var(--rose);
+      box-shadow: 0 0 10px rgba(248, 113, 113, 0.7);
+    }
+    .live-dot.off::after { animation: none; opacity: 0; }
+
+    @keyframes pulse {
+      0% { transform: scale(0.8); opacity: 0.8; }
+      100% { transform: scale(1.9); opacity: 0; }
+    }
+
+    .host-name {
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: 0.01em;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .meta-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.06);
+      font-size: 11px;
+      color: var(--muted);
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .top-center {
+      display: flex;
+      align-items: baseline;
+      gap: 7px;
+      white-space: nowrap;
+    }
+
+    .clock-time {
+      font-size: 16px;
+      font-weight: 700;
+      letter-spacing: 0.03em;
+      color: var(--text);
+    }
+
+    .clock-date {
+      font-size: 11px;
+      color: var(--muted);
+    }
+
+    .top-right {
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 6px;
+    }
+
+    .icon-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      height: 28px;
+      padding: 0 9px;
+      border-radius: 8px;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid var(--border);
+      color: var(--text);
+      font-size: 11px;
+      font-weight: 600;
+      cursor: pointer;
+      touch-action: manipulation;
+      transition: background 0.15s ease, transform 0.08s ease, border-color 0.15s ease;
+    }
+
+    .icon-btn:active { transform: scale(0.95); background: rgba(255, 255, 255, 0.12); }
+    .icon-btn.square { width: 28px; padding: 0; }
+    .icon-btn.pin-open {
+      background: rgba(52, 211, 153, 0.14);
+      border-color: rgba(52, 211, 153, 0.35);
+      color: var(--emerald);
+    }
+    .icon-btn.pin-locked {
+      background: rgba(251, 191, 36, 0.1);
+      border-color: rgba(251, 191, 36, 0.28);
+      color: var(--amber);
+    }
+
+    /* Layout Utama Bento */
+    .dashboard {
+      flex: 1;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+
+    .row-top {
+      flex: 1.32;
+      min-height: 0;
+      display: grid;
+      grid-template-columns: 1.08fr 1.08fr 0.94fr;
+      gap: 9px;
+    }
+
+    .row-bottom {
+      flex: 0.92;
+      min-height: 0;
+      display: grid;
+      grid-template-columns: 0.85fr 1.35fr;
+      gap: 9px;
+    }
+
+    .card {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+      min-height: 0;
+      padding: 10px 12px;
+      border-radius: var(--radius);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.06),
+        0 8px 24px rgba(0, 0, 0, 0.28);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      overflow: hidden;
+    }
+
+    .card-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      margin-bottom: 6px;
+      flex-shrink: 0;
+    }
+
+    .card-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+
+    .card-sub {
+      font-size: 11px;
+      color: var(--muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* Gauge + Sparkline Cards (CPU & RAM) */
+    .metric-body {
+      flex: 1;
+      min-height: 0;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .gauge-wrap {
+      position: relative;
+      height: 100%;
+      max-height: 108px;
+      aspect-ratio: 1 / 1;
+      flex-shrink: 0;
+      display: grid;
+      place-items: center;
+    }
+
+    .gauge-svg {
+      width: 100%;
+      height: 100%;
+      overflow: visible;
+    }
+
+    .gauge-track {
+      fill: none;
+      stroke: rgba(255, 255, 255, 0.08);
+      stroke-width: 8;
+      stroke-linecap: round;
+    }
+
+    .gauge-fill {
+      fill: none;
+      stroke-width: 8;
+      stroke-linecap: round;
+      transition: stroke-dashoffset 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .gauge-center {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding-top: 4px;
+      text-align: center;
+    }
+
+    .gauge-val {
+      font-size: 20px;
+      font-weight: 800;
+      line-height: 1;
+      letter-spacing: -0.02em;
+    }
+
+    .gauge-unit {
+      font-size: 9px;
+      color: var(--dim);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      margin-top: 3px;
+    }
+
+    .metric-side {
+      flex: 1;
+      min-width: 0;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    .spark-box {
+      flex: 1;
+      min-height: 36px;
+      border-radius: 9px;
+      background: rgba(6, 9, 15, 0.45);
+      border: 1px solid rgba(255, 255, 255, 0.05);
+      padding: 4px 4px 0 4px;
+      overflow: hidden;
+    }
+
+    .spark-svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .core-strip {
+      display: flex;
+      align-items: flex-end;
+      gap: 2px;
+      height: 22px;
+      padding: 2px 4px;
+      border-radius: 7px;
+      background: rgba(6, 9, 15, 0.4);
+      border: 1px solid rgba(255, 255, 255, 0.04);
+    }
+
+    .core-bar {
+      flex: 1;
+      min-width: 2px;
+      height: 10%;
+      border-radius: 2px;
+      background: var(--cyan);
+      transition: height 0.4s ease, background 0.3s ease;
+    }
+
+    .ram-detail-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 11px;
+      color: var(--muted);
+      padding: 0 2px;
+    }
+
+    /* Network & Disk I/O Card */
+    .io-list {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 6px;
+      min-height: 0;
+    }
+
+    .io-group {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .io-divider {
+      height: 1px;
+      background: rgba(255, 255, 255, 0.06);
+      flex-shrink: 0;
+    }
+
+    .io-item {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+
+    .io-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 12px;
+    }
+
+    .io-name {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      color: var(--muted);
+      font-size: 11px;
+    }
+
+    .io-val {
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .mini-track {
+      height: 4px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.07);
+      overflow: hidden;
+    }
+
+    .mini-fill {
+      height: 100%;
+      width: 0%;
+      border-radius: 999px;
+      transition: width 0.45s ease;
+    }
+
+    /* Penyimpanan */
+    .drives-list {
+      flex: 1;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 7px;
+      overflow-y: auto;
+      padding-right: 2px;
+    }
+
+    .drives-list.multi {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      align-content: start;
+      gap: 7px;
+    }
+
+    .drive-item {
+      padding: 6px 8px;
+      border-radius: 9px;
+      background: rgba(6, 9, 15, 0.42);
+      border: 1px solid rgba(255, 255, 255, 0.05);
+    }
+
+    .drive-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 4px;
+      margin-bottom: 4px;
+    }
+
+    .drive-name {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text);
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .drive-pct {
+      font-size: 11px;
+      font-weight: 700;
+    }
+
+    .drive-track {
+      height: 6px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.08);
+      overflow: hidden;
+    }
+
+    .drive-fill {
+      height: 100%;
+      width: 0%;
+      border-radius: 999px;
+      transition: width 0.5s ease, background 0.3s ease;
+    }
+
+    .drive-cap {
+      margin-top: 3px;
+      font-size: 10px;
+      color: var(--muted);
+    }
+
+    /* Panel Kontrol Dock */
+    .ctrl-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 10px;
+      font-weight: 700;
+      border: 1px solid rgba(251, 191, 36, 0.25);
+      background: rgba(251, 191, 36, 0.1);
+      color: var(--amber);
+    }
+
+    .ctrl-badge.open {
+      border-color: rgba(52, 211, 153, 0.35);
+      background: rgba(52, 211, 153, 0.12);
+      color: var(--emerald);
+    }
+
+    .ctrl-dock {
+      flex: 1;
+      min-height: 0;
+      display: grid;
+      grid-template-columns: 1fr 1px 0.34fr;
+      gap: 8px;
+      align-items: stretch;
+      transition: opacity 0.2s ease;
+    }
+
+    .ctrl-dock.is-locked { opacity: 0.62; }
+
+    .ctrl-media-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      grid-template-rows: repeat(2, minmax(0, 1fr));
+      gap: 6px;
+    }
+
+    .ctrl-sep {
+      background: rgba(255, 255, 255, 0.08);
+      margin: 4px 0;
+    }
+
+    .ctrl-sys-col {
+      display: grid;
+      grid-template-rows: repeat(2, minmax(0, 1fr));
+      gap: 6px;
+    }
+
+    .dock-btn {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      min-height: 36px;
+      padding: 4px 6px;
+      border-radius: 10px;
+      background: rgba(255, 255, 255, 0.055);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      color: var(--text);
+      font-size: 11px;
+      font-weight: 600;
+      cursor: pointer;
+      user-select: none;
+      touch-action: manipulation;
+      transition: transform 0.08s ease, background 0.15s ease, border-color 0.15s ease;
+    }
+
+    .dock-btn svg { flex-shrink: 0; }
+    .dock-btn:active {
+      transform: scale(0.94);
+      background: rgba(255, 255, 255, 0.14);
+    }
+
+    .dock-btn.play {
+      background: rgba(56, 189, 248, 0.13);
+      border-color: rgba(56, 189, 248, 0.3);
+      color: #bae6fd;
+    }
+
+    .dock-btn.warn {
+      background: rgba(251, 191, 36, 0.1);
+      border-color: rgba(251, 191, 36, 0.28);
+      color: #fde68a;
+    }
+
+    .dock-btn.danger {
+      background: rgba(248, 113, 113, 0.1);
+      border-color: rgba(248, 113, 113, 0.3);
+      color: #fecaca;
+    }
+
+    /* Mode Landscape: Kunci 1 Layar Penuh */
+    @media (min-width: 641px) and (orientation: landscape) {
+      html, body {
+        height: 100dvh;
+        overflow: hidden;
+      }
+    }
+
+    /* Layar Pendek Landscape (mis. 720x360) */
+    @media (max-height: 410px) and (orientation: landscape) {
+      body { gap: 7px; }
+      .dashboard, .row-top, .row-bottom { gap: 7px; }
+      .topbar { min-height: 32px; padding: 3px 9px; }
+      .card { padding: 8px 10px; border-radius: 12px; }
+      .gauge-wrap { max-height: 86px; }
+      .gauge-val { font-size: 17px; }
+      .clock-time { font-size: 14px; }
+      .dock-btn { min-height: 32px; font-size: 10.5px; gap: 4px; }
+      .core-strip { height: 18px; }
+    }
+
+    /* Mode Portrait / Layar Sempit */
+    @media (max-width: 640px), (orientation: portrait) {
+      .topbar {
+        grid-template-columns: 1fr auto;
+      }
+      .top-center { display: none; }
+      .row-top, .row-bottom {
+        grid-template-columns: 1fr;
+        flex: none;
+      }
+      .metric-body { min-height: 108px; }
+      .gauge-wrap { width: 96px; height: 96px; }
+      .ctrl-dock {
+        grid-template-columns: 1fr;
+        gap: 8px;
+      }
+      .ctrl-sep { display: none; }
+      .ctrl-sys-col {
+        grid-template-columns: repeat(2, 1fr);
+        grid-template-rows: auto;
+      }
+      .dock-btn { min-height: 44px; font-size: 12px; }
+      .drives-list.multi { grid-template-columns: 1fr; }
+    }
+
+    /* Modal PIN & Konfirmasi */
+    .overlay {
+      position: fixed;
+      inset: 0;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 12px;
+      background: rgba(4, 7, 12, 0.78);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      z-index: 100;
+    }
+
+    .overlay.show { display: flex; }
+
+    .modal {
+      width: 100%;
+      max-width: 280px;
+      padding: 14px;
+      border-radius: 16px;
+      background: #0f1622;
+      border: 1px solid var(--border-strong);
+      box-shadow: 0 18px 48px rgba(0, 0, 0, 0.65);
+    }
+
+    .pin-layout {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .pin-info {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      gap: 6px;
+    }
+
+    .modal-title {
+      font-size: 14px;
+      font-weight: 700;
+    }
+
+    .modal-desc {
+      font-size: 12px;
+      color: var(--muted);
+      line-height: 1.45;
+    }
+
+    .pin-display {
+      width: 100%;
+      height: 38px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 10px;
+      background: #070b12;
+      border: 1px solid var(--border-strong);
+      font-size: 20px;
+      letter-spacing: 0.28em;
+      color: var(--cyan);
+    }
+
+    .pin-display.empty {
+      font-size: 12px;
+      letter-spacing: normal;
+      color: var(--dim);
+    }
+
+    .pin-error {
+      min-height: 15px;
+      font-size: 11px;
+      color: var(--rose);
+    }
+
+    .pin-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+    }
+
+    .key {
+      height: 40px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 10px;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid var(--border);
+      color: var(--text);
+      font-size: 16px;
+      font-weight: 700;
+      cursor: pointer;
+      touch-action: manipulation;
+    }
+
+    .key:active { background: rgba(255, 255, 255, 0.16); transform: scale(0.95); }
+    .key.ok {
+      background: rgba(52, 211, 153, 0.18);
+      border-color: rgba(52, 211, 153, 0.4);
+      color: var(--emerald);
+      font-size: 13px;
+    }
+
+    .modal-actions {
+      display: flex;
+      gap: 8px;
+      width: 100%;
+      margin-top: 6px;
+    }
+
+    .modal-actions .dock-btn { flex: 1; min-height: 36px; }
+
+    /* PIN Modal 2 Kolom untuk Layar Pendek Landscape */
+    @media (max-height: 460px) and (orientation: landscape) {
+      .modal.pin-modal-box {
+        max-width: 440px;
+        padding: 12px 14px;
+      }
+      .pin-layout {
+        display: grid;
+        grid-template-columns: 1fr 1.15fr;
+        gap: 14px;
+        align-items: center;
+      }
+      .key { height: 36px; font-size: 15px; }
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      bottom: max(14px, env(safe-area-inset-bottom));
+      left: 50%;
+      transform: translateX(-50%) translateY(18px);
+      padding: 8px 16px;
+      border-radius: 999px;
+      background: rgba(16, 23, 36, 0.94);
+      border: 1px solid var(--border-strong);
+      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.5);
+      color: var(--text);
+      font-size: 12px;
+      font-weight: 600;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+      z-index: 200;
+      white-space: nowrap;
+    }
+
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+    .toast.err { border-color: rgba(248, 113, 113, 0.45); color: #fecaca; }
+
+    /* Scrollbar halus bila drive sangat banyak */
+    .drives-list::-webkit-scrollbar { width: 4px; }
+    .drives-list::-webkit-scrollbar-thumb { background: rgba(255, 255, 255, 0.14); border-radius: 999px; }
+  </style>
+</head>
+<body>
+  <!-- Bilah Atas -->
+  <header class="topbar">
+    <div class="top-left">
+      <span class="live-dot" id="status-dot"></span>
+      <span class="host-name" id="host">Menghubungkan…</span>
+      <span class="meta-pill tabular" id="uptime">--</span>
+    </div>
+
+    <div class="top-center tabular">
+      <span class="clock-time" id="clock-time">--:--:--</span>
+      <span class="clock-date" id="clock-date">--</span>
+    </div>
+
+    <div class="top-right">
+      <span class="meta-pill tabular" id="battery-chip" style="display:none;">--</span>
+
+      <button class="icon-btn pin-locked" id="ctrl-toggle-btn" type="button" title="Kunci / Buka Kontrol">
+        <svg id="ctrl-icon-lock" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="4" y="11" width="16" height="10" rx="2" /><path d="M8 11V7a4 4 0 0 1 8 0v4" />
+        </svg>
+        <svg id="ctrl-icon-unlock" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="display:none;">
+          <rect x="4" y="11" width="16" height="10" rx="2" /><path d="M8 11V7a4 4 0 0 1 7.6-1.7" />
+        </svg>
+        <span id="ctrl-toggle-label">PIN</span>
+      </button>
+
+      <button class="icon-btn square" id="fs-btn" type="button" title="Layar Penuh">
+        <svg id="fs-icon-enter" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M8 3H5a2 2 0 0 0-2 2v3" /><path d="M21 8V5a2 2 0 0 0-2-2h-3" />
+          <path d="M3 16v3a2 2 0 0 0 2 2h3" /><path d="M16 21h3a2 2 0 0 0 2-2v-3" />
+        </svg>
+        <svg id="fs-icon-exit" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="display:none;">
+          <path d="M8 3v3a2 2 0 0 1-2 2H3" /><path d="M21 8h-3a2 2 0 0 1-2-2V3" />
+          <path d="M3 16h3a2 2 0 0 1 2 2v3" /><path d="M16 21v-3a2 2 0 0 1 2-2h3" />
+        </svg>
+      </button>
+    </div>
+  </header>
+
+  <main class="dashboard">
+    <!-- Baris Atas: CPU, RAM, Network & Disk I/O -->
+    <section class="row-top">
+      <!-- CPU -->
+      <article class="card">
+        <div class="card-head">
+          <span class="card-label">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#38bdf8" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="6" y="6" width="12" height="12" rx="2" /><path d="M9 1v3M15 1v3M9 20v3M15 20v3M20 9h3M20 14h3M1 9h3M1 14h3" />
+            </svg>
+            CPU
+          </span>
+          <span class="card-sub tabular" id="cpu-sub">-- GHz</span>
+        </div>
+
+        <div class="metric-body">
+          <div class="gauge-wrap">
+            <svg class="gauge-svg" viewBox="0 0 96 96">
+              <defs>
+                <linearGradient id="cpuGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                  <stop id="cpu-g1" offset="0%" stop-color="#38bdf8" />
+                  <stop id="cpu-g2" offset="100%" stop-color="#2dd4bf" />
+                </linearGradient>
+              </defs>
+              <circle class="gauge-track" cx="48" cy="48" r="38" stroke-dasharray="179.07 238.76" transform="rotate(135 48 48)" />
+              <circle id="cpu-arc" class="gauge-fill" cx="48" cy="48" r="38" stroke="url(#cpuGrad)" stroke-dasharray="179.07 238.76" stroke-dashoffset="179.07" transform="rotate(135 48 48)" />
+            </svg>
+            <div class="gauge-center tabular">
+              <div class="gauge-val" id="cpu-val" style="color:#38bdf8;">--%</div>
+              <div class="gauge-unit">Beban</div>
+            </div>
+          </div>
+
+          <div class="metric-side">
+            <div class="spark-box">
+              <svg class="spark-svg" viewBox="0 0 120 40" preserveAspectRatio="none">
+                <defs>
+                  <linearGradient id="cpuAreaGrad" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stop-color="#38bdf8" stop-opacity="0.34" />
+                    <stop offset="100%" stop-color="#38bdf8" stop-opacity="0" />
+                  </linearGradient>
+                </defs>
+                <polygon id="cpu-area" fill="url(#cpuAreaGrad)" points="0,40 120,40" />
+                <polyline id="cpu-line" fill="none" stroke="#38bdf8" stroke-width="2" stroke-linejoin="round" points="" />
+              </svg>
+            </div>
+            <div class="core-strip" id="cpu-cores" title="Beban per thread CPU"></div>
+          </div>
+        </div>
+      </article>
+
+      <!-- RAM -->
+      <article class="card">
+        <div class="card-head">
+          <span class="card-label">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#a78bfa" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="2" y="6" width="20" height="10" rx="2" /><path d="M6 16v3M10 16v3M14 16v3M18 16v3M7 10v2M12 10v2M17 10v2" />
+            </svg>
+            RAM
+          </span>
+          <span class="card-sub tabular" id="ram-sub">-- / -- GB</span>
+        </div>
+
+        <div class="metric-body">
+          <div class="gauge-wrap">
+            <svg class="gauge-svg" viewBox="0 0 96 96">
+              <defs>
+                <linearGradient id="ramGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                  <stop id="ram-g1" offset="0%" stop-color="#a78bfa" />
+                  <stop id="ram-g2" offset="100%" stop-color="#38bdf8" />
+                </linearGradient>
+              </defs>
+              <circle class="gauge-track" cx="48" cy="48" r="38" stroke-dasharray="179.07 238.76" transform="rotate(135 48 48)" />
+              <circle id="ram-arc" class="gauge-fill" cx="48" cy="48" r="38" stroke="url(#ramGrad)" stroke-dasharray="179.07 238.76" stroke-dashoffset="179.07" transform="rotate(135 48 48)" />
+            </svg>
+            <div class="gauge-center tabular">
+              <div class="gauge-val" id="ram-val" style="color:#a78bfa;">--%</div>
+              <div class="gauge-unit">Terpakai</div>
+            </div>
+          </div>
+
+          <div class="metric-side">
+            <div class="spark-box">
+              <svg class="spark-svg" viewBox="0 0 120 40" preserveAspectRatio="none">
+                <defs>
+                  <linearGradient id="ramAreaGrad" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stop-color="#a78bfa" stop-opacity="0.34" />
+                    <stop offset="100%" stop-color="#a78bfa" stop-opacity="0" />
+                  </linearGradient>
+                </defs>
+                <polygon id="ram-area" fill="url(#ramAreaGrad)" points="0,40 120,40" />
+                <polyline id="ram-line" fill="none" stroke="#a78bfa" stroke-width="2" stroke-linejoin="round" points="" />
+              </svg>
+            </div>
+            <div class="ram-detail-row tabular">
+              <span>Tersedia</span>
+              <strong id="ram-free" style="color:var(--text);">-- GB</strong>
+            </div>
+          </div>
+        </div>
+      </article>
+
+      <!-- Jaringan & Disk I/O -->
+      <article class="card">
+        <div class="card-head">
+          <span class="card-label">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#fbbf24" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M22 12h-4l-3 9L9 3l-3 9H2" />
+            </svg>
+            I/O & Jaringan
+          </span>
+        </div>
+
+        <div class="io-list tabular">
+          <div class="io-group">
+            <div class="io-item">
+              <div class="io-row">
+                <span class="io-name">
+                  <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#fbbf24" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12l7 7 7-7"/></svg>
+                  Download
+                </span>
+                <span class="io-val" id="net-dl" style="color:#fbbf24;">--</span>
+              </div>
+              <div class="mini-track"><div class="mini-fill" id="net-dl-bar" style="background:linear-gradient(90deg,#f59e0b,#fbbf24);"></div></div>
+            </div>
+
+            <div class="io-item">
+              <div class="io-row">
+                <span class="io-name">
+                  <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#fb923c" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg>
+                  Upload
+                </span>
+                <span class="io-val" id="net-ul" style="color:#fb923c;">--</span>
+              </div>
+              <div class="mini-track"><div class="mini-fill" id="net-ul-bar" style="background:linear-gradient(90deg,#ea580c,#fb923c);"></div></div>
+            </div>
+          </div>
+
+          <div class="io-divider"></div>
+
+          <div class="io-group">
+            <div class="io-item">
+              <div class="io-row">
+                <span class="io-name">
+                  <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#34d399" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 17h16M12 3v10m-4-4 4 4 4-4"/></svg>
+                  Disk Read
+                </span>
+                <span class="io-val" id="disk-r" style="color:#34d399;">--</span>
+              </div>
+              <div class="mini-track"><div class="mini-fill" id="disk-r-bar" style="background:linear-gradient(90deg,#10b981,#34d399);"></div></div>
+            </div>
+
+            <div class="io-item">
+              <div class="io-row">
+                <span class="io-name">
+                  <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#2dd4bf" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 17h16M12 13V3m-4 4 4-4 4 4"/></svg>
+                  Disk Write
+                </span>
+                <span class="io-val" id="disk-w" style="color:#2dd4bf;">--</span>
+              </div>
+              <div class="mini-track"><div class="mini-fill" id="disk-w-bar" style="background:linear-gradient(90deg,#0d9488,#2dd4bf);"></div></div>
+            </div>
+          </div>
+        </div>
+      </article>
+    </section>
+
+    <!-- Baris Bawah: Penyimpanan & Kontrol Laptop -->
+    <section class="row-bottom">
+      <!-- Penyimpanan -->
+      <article class="card">
+        <div class="card-head">
+          <span class="card-label">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#34d399" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+              <ellipse cx="12" cy="5" rx="8" ry="3" /><path d="M4 5v14c0 1.66 3.58 3 8 3s8-1.34 8-3V5" /><path d="M4 12c0 1.66 3.58 3 8 3s8-1.34 8-3" />
+            </svg>
+            Penyimpanan
+          </span>
+          <span class="card-sub tabular" id="drives-count">--</span>
+        </div>
+        <div class="drives-list" id="drives-grid"></div>
+      </article>
+
+      <!-- Kontrol Laptop -->
+      <article class="card">
+        <div class="card-head">
+          <span class="card-label">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#e2e8f0" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6" />
+            </svg>
+            Kontrol Laptop
+          </span>
+          <span class="ctrl-badge tabular" id="ctrl-badge">Terkunci</span>
+        </div>
+
+        <div class="ctrl-dock is-locked" id="ctrl-groups">
+          <div class="ctrl-media-grid">
+            <button class="dock-btn" type="button" data-action="media_prev">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M19 20 9 12l10-8v16ZM5 19V5"/></svg>
+              <span>Prev</span>
+            </button>
+            <button class="dock-btn play" type="button" data-action="media_play_pause">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><polygon points="6 4 14 12 6 20 6 4"/><line x1="17" y1="5" x2="17" y2="19"/><line x1="21" y1="5" x2="21" y2="19"/></svg>
+              <span>Play</span>
+            </button>
+            <button class="dock-btn" type="button" data-action="media_next">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="m5 4 10 8-10 8V4ZM19 5v14"/></svg>
+              <span>Next</span>
+            </button>
+
+            <button class="dock-btn" type="button" data-action="vol_mute">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H2v6h4l5 4V5ZM22 9l-6 6M16 9l6 6"/></svg>
+              <span>Mute</span>
+            </button>
+            <button class="dock-btn" type="button" data-action="vol_down">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H2v6h4l5 4V5ZM15.5 8.5a5 5 0 0 1 0 7"/></svg>
+              <span>Vol −</span>
+            </button>
+            <button class="dock-btn" type="button" data-action="vol_up">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H2v6h4l5 4V5ZM15.5 8.5a5 5 0 0 1 0 7M19 5a9.5 9.5 0 0 1 0 14"/></svg>
+              <span>Vol +</span>
+            </button>
+          </div>
+
+          <div class="ctrl-sep"></div>
+
+          <div class="ctrl-sys-col">
+            <button class="dock-btn warn" type="button" data-action="lock">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>
+              <span>Lock</span>
+            </button>
+            <button class="dock-btn danger" type="button" data-action="sleep">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
+              <span>Sleep</span>
+            </button>
+          </div>
+        </div>
+      </article>
+    </section>
+  </main>
+
+  <!-- Modal PIN -->
+  <div class="overlay" id="pin-modal" role="dialog" aria-modal="true">
+    <div class="modal pin-modal-box">
+      <div class="pin-layout">
+        <div class="pin-info">
+          <div class="modal-title">Masukkan PIN Kontrol</div>
+          <div class="pin-display empty tabular" id="pin-display">Ketuk angka PIN</div>
+          <div class="pin-error" id="pin-error"></div>
+          <div class="modal-actions">
+            <button class="dock-btn" type="button" id="pin-cancel">Batal</button>
+          </div>
+        </div>
+
+        <div class="pin-grid" id="pin-grid">
+          <button class="key" type="button" data-key="1">1</button>
+          <button class="key" type="button" data-key="2">2</button>
+          <button class="key" type="button" data-key="3">3</button>
+          <button class="key" type="button" data-key="4">4</button>
+          <button class="key" type="button" data-key="5">5</button>
+          <button class="key" type="button" data-key="6">6</button>
+          <button class="key" type="button" data-key="7">7</button>
+          <button class="key" type="button" data-key="8">8</button>
+          <button class="key" type="button" data-key="9">9</button>
+          <button class="key" type="button" data-key="back" aria-label="Hapus">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M21 4H8l-7 8 7 8h13a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2ZM18 9l-6 6M12 9l6 6"/></svg>
+          </button>
+          <button class="key" type="button" data-key="0">0</button>
+          <button class="key ok" type="button" data-key="ok">OK</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Konfirmasi -->
+  <div class="overlay" id="confirm-modal" role="dialog" aria-modal="true">
+    <div class="modal">
+      <div class="modal-title" id="confirm-title" style="text-align:center;margin-bottom:6px;">Konfirmasi</div>
+      <div class="modal-desc" id="confirm-desc" style="text-align:center;margin-bottom:12px;">Yakin?</div>
+      <div class="modal-actions">
+        <button class="dock-btn" type="button" id="confirm-cancel">Batal</button>
+        <button class="dock-btn danger" type="button" id="confirm-ok">Ya, Lanjutkan</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    const ARC_LEN = 179.07;
+    const SPARK_LEN = 32;
+    const cpuHist = Array(SPARK_LEN).fill(0);
+    const ramHist = Array(SPARK_LEN).fill(0);
+    const driveNodes = new Map();
+    let lastDriveSig = '';
+    let lastCoreCount = 0;
+
+    let isUnlocked = false;
+    let remainingSec = 0;
+    let pinBuffer = '';
+    let pendingAction = null;
+    let confirmTargetAction = null;
+    let toastTimer = null;
+
+    const DESTRUCTIVE = {
+      lock: {
+        title: 'Kunci Layar Windows?',
+        desc: 'Layar laptop langsung dikunci dan membutuhkan password Windows untuk dibuka kembali.'
+      },
+      sleep: {
+        title: 'Tidurkan Laptop (Sleep)?',
+        desc: 'Laptop masuk mode Sleep dan koneksi dashboard terputus sampai laptop dinyalakan lagi.'
+      }
+    };
+
+    const DAY_SHORT = ['Min', 'Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab'];
+    const MON_SHORT = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
+
+    function updateClock() {
+      const now = new Date();
+      const hh = String(now.getHours()).padStart(2, '0');
+      const mm = String(now.getMinutes()).padStart(2, '0');
+      const ss = String(now.getSeconds()).padStart(2, '0');
+      document.getElementById('clock-time').textContent = `${hh}:${mm}:${ss}`;
+      document.getElementById('clock-date').textContent =
+        `${DAY_SHORT[now.getDay()]}, ${now.getDate()} ${MON_SHORT[now.getMonth()]}`;
+    }
+
+    function showToast(msg, isErr = false) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.toggle('err', isErr);
+      el.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.remove('show'), 2500);
+    }
+
+    function fmtMMSS(sec) {
+      const m = Math.floor(sec / 60);
+      const s = sec % 60;
+      return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+    }
+
+    // Fullscreen API + fallback
+    function getFullscreenEl() {
+      return document.fullscreenElement || document.webkitFullscreenElement || null;
+    }
+
+    function updateFullscreenIcon() {
+      const active = Boolean(getFullscreenEl());
+      document.getElementById('fs-icon-enter').style.display = active ? 'none' : 'block';
+      document.getElementById('fs-icon-exit').style.display = active ? 'block' : 'none';
+    }
+
+    async function toggleFullscreen() {
+      try {
+        if (!getFullscreenEl()) {
+          const el = document.documentElement;
+          if (el.requestFullscreen) {
+            try {
+              await el.requestFullscreen({ navigationUI: 'hide' });
+            } catch {
+              await el.requestFullscreen();
+            }
+          } else if (el.webkitRequestFullscreen) {
+            el.webkitRequestFullscreen();
+          } else {
+            showToast('Browser tidak mendukung mode fullscreen', true);
+          }
+        } else if (document.exitFullscreen) {
+          await document.exitFullscreen();
+        } else if (document.webkitExitFullscreen) {
+          document.webkitExitFullscreen();
+        }
+      } catch {
+        showToast('Gagal mengaktifkan fullscreen', true);
+      }
+      updateFullscreenIcon();
+    }
+
+    document.getElementById('fs-btn').addEventListener('click', toggleFullscreen);
+    document.addEventListener('fullscreenchange', updateFullscreenIcon);
+    document.addEventListener('webkitfullscreenchange', updateFullscreenIcon);
+
+    // Wake Lock hanya berjalan di konteks aman (HTTPS / localhost)
+    async function tryWakeLock() {
+      if (window.isSecureContext && 'wakeLock' in navigator) {
+        try {
+          await navigator.wakeLock.request('screen');
+        } catch {
+          // Abaikan jika ditolak browser
+        }
+      }
+    }
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'visible') tryWakeLock();
+    });
+    tryWakeLock();
+
+    // Kontrol & PIN
+    function setUnlockedUI(unlocked, sec = 0) {
+      isUnlocked = unlocked;
+      remainingSec = Math.max(0, sec);
+      const badge = document.getElementById('ctrl-badge');
+      const toggleBtn = document.getElementById('ctrl-toggle-btn');
+      const toggleLbl = document.getElementById('ctrl-toggle-label');
+      const lockIcon = document.getElementById('ctrl-icon-lock');
+      const unlockIcon = document.getElementById('ctrl-icon-unlock');
+      const groups = document.getElementById('ctrl-groups');
+
+      if (isUnlocked && remainingSec > 0) {
+        badge.textContent = `Terbuka · ${fmtMMSS(remainingSec)}`;
+        badge.classList.add('open');
+        toggleBtn.classList.remove('pin-locked');
+        toggleBtn.classList.add('pin-open');
+        toggleLbl.textContent = 'Kunci';
+        lockIcon.style.display = 'none';
+        unlockIcon.style.display = 'block';
+        groups.classList.remove('is-locked');
+      } else {
+        isUnlocked = false;
+        remainingSec = 0;
+        badge.textContent = 'Terkunci';
+        badge.classList.remove('open');
+        toggleBtn.classList.add('pin-locked');
+        toggleBtn.classList.remove('pin-open');
+        toggleLbl.textContent = 'PIN';
+        lockIcon.style.display = 'block';
+        unlockIcon.style.display = 'none';
+        groups.classList.add('is-locked');
+      }
+    }
+
+    function renderPinDisplay() {
+      const disp = document.getElementById('pin-display');
+      if (!pinBuffer) {
+        disp.textContent = 'Ketuk angka PIN';
+        disp.classList.add('empty');
+      } else {
+        disp.textContent = '●'.repeat(pinBuffer.length);
+        disp.classList.remove('empty');
+      }
+    }
+
+    function openPinModal() {
+      pinBuffer = '';
+      document.getElementById('pin-error').textContent = '';
+      renderPinDisplay();
+      document.getElementById('pin-modal').classList.add('show');
+    }
+
+    function closePinModal() {
+      document.getElementById('pin-modal').classList.remove('show');
+      pinBuffer = '';
+      renderPinDisplay();
+    }
+
+    function openConfirmModal(action) {
+      const info = DESTRUCTIVE[action];
+      confirmTargetAction = action;
+      document.getElementById('confirm-title').textContent = info.title;
+      document.getElementById('confirm-desc').textContent = info.desc;
+      document.getElementById('confirm-modal').classList.add('show');
+    }
+
+    function closeConfirmModal() {
+      document.getElementById('confirm-modal').classList.remove('show');
+      confirmTargetAction = null;
+    }
+
+    async function syncControlStatus() {
+      try {
+        const res = await fetch('/api/control/status', { cache: 'no-store' });
+        if (!res.ok) return;
+        const data = await res.json();
+        setUnlockedUI(data.unlocked, data.remaining_sec);
+      } catch {
+        // Status koneksi ditangani oleh updateStats
+      }
+    }
+
+    async function submitPin() {
+      const errEl = document.getElementById('pin-error');
+      if (!pinBuffer) {
+        errEl.textContent = 'Masukkan PIN terlebih dahulu.';
+        return;
+      }
+      try {
+        const res = await fetch('/api/control/unlock', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ pin: pinBuffer })
+        });
+        const data = await res.json();
+        if (!res.ok || !data.ok) {
+          pinBuffer = '';
+          renderPinDisplay();
+          errEl.textContent = data.error || 'PIN ditolak.';
+          return;
+        }
+        closePinModal();
+        setUnlockedUI(true, data.remaining_sec);
+        const next = pendingAction;
+        pendingAction = null;
+        if (next && DESTRUCTIVE[next]) {
+          openConfirmModal(next);
+        } else if (next) {
+          executeAction(next);
+        } else {
+          showToast('Kontrol terbuka');
+        }
+      } catch {
+        errEl.textContent = 'Gagal terhubung ke laptop.';
+      }
+    }
+
+    async function lockControls() {
+      try {
+        await fetch('/api/control/lock', { method: 'POST' });
+      } catch {
+        // Tetap kunci UI secara lokal
+      }
+      setUnlockedUI(false, 0);
+      showToast('Kontrol dikunci');
+    }
+
+    async function executeAction(action) {
+      try {
+        const res = await fetch('/api/control/action', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ action })
+        });
+        const data = await res.json();
+        if (res.status === 401) {
+          setUnlockedUI(false, 0);
+          pendingAction = action;
+          showToast(data.error || 'Sesi terkunci', true);
+          openPinModal();
+          return;
+        }
+        if (!res.ok || !data.ok) {
+          showToast(data.error || 'Aksi gagal', true);
+          return;
+        }
+        setUnlockedUI(data.unlocked, data.remaining_sec);
+        showToast(data.message || 'Perintah terkirim');
+      } catch {
+        showToast('Koneksi ke laptop gagal', true);
+      }
+    }
+
+    function handleControlClick(action) {
+      if (!isUnlocked) {
+        pendingAction = action;
+        openPinModal();
+        return;
+      }
+      if (DESTRUCTIVE[action]) {
+        openConfirmModal(action);
+        return;
+      }
+      executeAction(action);
+    }
+
+    document.getElementById('ctrl-toggle-btn').addEventListener('click', () => {
+      if (isUnlocked) lockControls();
+      else {
+        pendingAction = null;
+        openPinModal();
+      }
+    });
+
+    document.querySelectorAll('[data-action]').forEach(btn => {
+      btn.addEventListener('click', () => handleControlClick(btn.dataset.action));
+    });
+
+    document.getElementById('pin-grid').addEventListener('click', (e) => {
+      const btn = e.target.closest('[data-key]');
+      if (!btn) return;
+      const k = btn.dataset.key;
+      if (k === 'back') {
+        pinBuffer = pinBuffer.slice(0, -1);
+        renderPinDisplay();
+      } else if (k === 'ok') {
+        submitPin();
+      } else if (pinBuffer.length < 12) {
+        pinBuffer += k;
+        document.getElementById('pin-error').textContent = '';
+        renderPinDisplay();
+      }
+    });
+
+    document.getElementById('pin-cancel').addEventListener('click', () => {
+      pendingAction = null;
+      closePinModal();
+    });
+    document.getElementById('confirm-cancel').addEventListener('click', closeConfirmModal);
+    document.getElementById('confirm-ok').addEventListener('click', () => {
+      const act = confirmTargetAction;
+      closeConfirmModal();
+      if (act) executeAction(act);
+    });
+    document.getElementById('pin-modal').addEventListener('click', (e) => {
+      if (e.target.id === 'pin-modal') {
+        pendingAction = null;
+        closePinModal();
+      }
+    });
+    document.getElementById('confirm-modal').addEventListener('click', (e) => {
+      if (e.target.id === 'confirm-modal') closeConfirmModal();
+    });
+
+    document.addEventListener('keydown', (e) => {
+      if (!document.getElementById('pin-modal').classList.contains('show')) return;
+      if (e.key >= '0' && e.key <= '9' && pinBuffer.length < 12) {
+        pinBuffer += e.key;
+        document.getElementById('pin-error').textContent = '';
+        renderPinDisplay();
+      } else if (e.key === 'Backspace') {
+        pinBuffer = pinBuffer.slice(0, -1);
+        renderPinDisplay();
+      } else if (e.key === 'Enter') {
+        submitPin();
+      } else if (e.key === 'Escape') {
+        pendingAction = null;
+        closePinModal();
+      }
+    });
+
+    // Visualisasi Metrik
+    function loadColorPair(pct, normalA, normalB) {
+      if (pct >= 90) return ['#ef4444', '#f87171'];
+      if (pct >= 72) return ['#f59e0b', '#fbbf24'];
+      return [normalA, normalB];
+    }
+
+    function updateGauge(arcId, valId, g1Id, g2Id, pct, normalA, normalB) {
+      const clamped = Math.min(Math.max(pct, 0), 100);
+      const offset = ARC_LEN * (1 - clamped / 100);
+      document.getElementById(arcId).setAttribute('stroke-dashoffset', offset.toFixed(2));
+      const [c1, c2] = loadColorPair(clamped, normalA, normalB);
+      document.getElementById(g1Id).setAttribute('stop-color', c1);
+      document.getElementById(g2Id).setAttribute('stop-color', c2);
+      const valEl = document.getElementById(valId);
+      valEl.textContent = `${Math.round(clamped)}%`;
+      valEl.style.color = c1;
+    }
+
+    function pushSpark(arr, val, lineId, areaId) {
+      arr.shift();
+      arr.push(Math.min(Math.max(val, 0), 100));
+      const pts = arr.map((v, i) => {
+        const x = (i / (arr.length - 1)) * 120;
+        const y = 37 - (v / 100) * 33;
+        return `${x.toFixed(1)},${y.toFixed(1)}`;
+      }).join(' ');
+      document.getElementById(lineId).setAttribute('points', pts);
+      document.getElementById(areaId).setAttribute('points', `0,40 ${pts} 120,40`);
+    }
+
+    function updateCoreBars(cores) {
+      const wrap = document.getElementById('cpu-cores');
+      if (!cores || !cores.length) {
+        wrap.style.display = 'none';
+        return;
+      }
+      wrap.style.display = 'flex';
+      if (cores.length !== lastCoreCount) {
+        wrap.replaceChildren();
+        cores.forEach(() => {
+          const bar = document.createElement('div');
+          bar.className = 'core-bar';
+          wrap.append(bar);
+        });
+        lastCoreCount = cores.length;
+      }
+      const bars = wrap.children;
+      cores.forEach((v, idx) => {
+        const bar = bars[idx];
+        const clamped = Math.min(Math.max(v, 0), 100);
+        bar.style.height = `${Math.max(clamped, 8)}%`;
+        bar.style.background = clamped >= 90 ? '#f87171' : clamped >= 70 ? '#fbbf24' : '#38bdf8';
+      });
+    }
+
+    function fmtNet(kbps) {
+      return kbps >= 1024 ? `${(kbps / 1024).toFixed(2)} MB/s` : `${kbps.toFixed(1)} KB/s`;
+    }
+
+    function logBarPct(val, maxRef) {
+      if (val <= 0) return 0;
+      return Math.min(100, (Math.log10(val + 1) / Math.log10(maxRef + 1)) * 100);
+    }
+
+    function updateDrives(drives) {
+      const list = drives || [];
+      document.getElementById('drives-count').textContent = `${list.length} drive`;
+      const wrap = document.getElementById('drives-grid');
+      const sig = list.map(d => d.name).join('|');
+
+      if (sig !== lastDriveSig) {
+        wrap.replaceChildren();
+        driveNodes.clear();
+        wrap.classList.toggle('multi', list.length >= 2);
+        list.forEach(d => {
+          const item = document.createElement('div');
+          item.className = 'drive-item';
+
+          const top = document.createElement('div');
+          top.className = 'drive-top';
+          const name = document.createElement('span');
+          name.className = 'drive-name';
+          name.textContent = d.name;
+          const pct = document.createElement('span');
+          pct.className = 'drive-pct tabular';
+          top.append(name, pct);
+
+          const track = document.createElement('div');
+          track.className = 'drive-track';
+          const fill = document.createElement('div');
+          fill.className = 'drive-fill';
+          track.append(fill);
+
+          const cap = document.createElement('div');
+          cap.className = 'drive-cap tabular';
+
+          item.append(top, track, cap);
+          wrap.append(item);
+          driveNodes.set(d.name, { pct, fill, cap });
+        });
+        lastDriveSig = sig;
+      }
+
+      list.forEach(d => {
+        const ref = driveNodes.get(d.name);
+        if (!ref) return;
+        const p = Math.min(Math.max(d.percent, 0), 100);
+        const color = p >= 90 ? '#f87171' : p >= 75 ? '#fbbf24' : '#34d399';
+        ref.pct.textContent = `${Math.round(p)}%`;
+        ref.pct.style.color = color;
+        ref.fill.style.width = `${p}%`;
+        ref.fill.style.background = color;
+        ref.cap.textContent = `${d.used_gb} / ${d.total_gb} GB`;
+      });
+    }
+
+    async function updateStats() {
+      const dot = document.getElementById('status-dot');
+      try {
+        const res = await fetch('/api/stats', { cache: 'no-store' });
+        if (!res.ok) throw new Error('HTTP error');
+        const data = await res.json();
+        if (!data || !data.cpu) return;
+
+        dot.classList.remove('off');
+        document.getElementById('host').textContent = data.hostname;
+        document.getElementById('uptime').textContent = data.uptime;
+
+        const batt = document.getElementById('battery-chip');
+        if (data.battery) {
+          batt.textContent = `${data.battery.plugged ? '⚡ ' : ''}${data.battery.percent}%`;
+          batt.style.display = 'inline-flex';
+        } else {
+          batt.style.display = 'none';
+        }
+
+        // CPU
+        document.getElementById('cpu-sub').textContent = data.cpu.freq_ghz
+          ? `${data.cpu.freq_ghz} GHz · ${data.cpu.cores.length}T`
+          : `${data.cpu.cores.length} Thread`;
+        updateGauge('cpu-arc', 'cpu-val', 'cpu-g1', 'cpu-g2', data.cpu.percent, '#38bdf8', '#2dd4bf');
+        pushSpark(cpuHist, data.cpu.percent, 'cpu-line', 'cpu-area');
+        updateCoreBars(data.cpu.cores);
+
+        // RAM
+        const freeGb = Math.max(0, data.ram.total_gb - data.ram.used_gb).toFixed(1);
+        document.getElementById('ram-sub').textContent = `${data.ram.used_gb} / ${data.ram.total_gb} GB`;
+        document.getElementById('ram-free').textContent = `${freeGb} GB`;
+        updateGauge('ram-arc', 'ram-val', 'ram-g1', 'ram-g2', data.ram.percent, '#a78bfa', '#38bdf8');
+        pushSpark(ramHist, data.ram.percent, 'ram-line', 'ram-area');
+
+        // Jaringan & Disk I/O
+        document.getElementById('net-dl').textContent = fmtNet(data.network.dl_kbps);
+        document.getElementById('net-ul').textContent = fmtNet(data.network.ul_kbps);
+        document.getElementById('net-dl-bar').style.width = `${logBarPct(data.network.dl_kbps, 51200)}%`;
+        document.getElementById('net-ul-bar').style.width = `${logBarPct(data.network.ul_kbps, 51200)}%`;
+
+        document.getElementById('disk-r').textContent = `${data.disk_io.read_mbs} MB/s`;
+        document.getElementById('disk-w').textContent = `${data.disk_io.write_mbs} MB/s`;
+        document.getElementById('disk-r-bar').style.width = `${logBarPct(data.disk_io.read_mbs, 500)}%`;
+        document.getElementById('disk-w-bar').style.width = `${logBarPct(data.disk_io.write_mbs, 500)}%`;
+
+        // Penyimpanan
+        updateDrives(data.drives);
+      } catch {
+        dot.classList.add('off');
+      }
+    }
+
+    updateClock();
+    syncControlStatus();
+    updateStats();
+    setInterval(updateClock, 1000);
+    setInterval(updateStats, 1000);
+    setInterval(() => {
+      if (isUnlocked && remainingSec > 0) {
+        remainingSec -= 1;
+        setUnlockedUI(remainingSec > 0, remainingSec);
+        if (remainingSec === 0) showToast('Sesi kontrol dikunci otomatis');
+      }
+    }, 1000);
+  </script>
+</body>
+</html>
