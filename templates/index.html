@@ -13,7 +13,6 @@
     :root {
       --bg: #06090f;
       --surface: rgba(15, 22, 34, 0.72);
-      --surface-solid: #101724;
       --border: rgba(255, 255, 255, 0.08);
       --border-strong: rgba(255, 255, 255, 0.14);
       --text: #eef2f7;
@@ -50,7 +49,7 @@
       position: relative;
       display: flex;
       flex-direction: column;
-      gap: 9px;
+      gap: 8px;
       padding:
         max(8px, env(safe-area-inset-top))
         max(10px, env(safe-area-inset-right))
@@ -58,8 +57,8 @@
         max(10px, env(safe-area-inset-left));
       background-image:
         radial-gradient(ellipse 48% 46% at 8% 10%, rgba(56, 189, 248, 0.14), transparent 70%),
-        radial-gradient(ellipse 45% 42% at 92% 12%, rgba(167, 139, 250, 0.13), transparent 70%),
-        radial-gradient(ellipse 50% 42% at 52% 96%, rgba(52, 211, 153, 0.08), transparent 70%);
+        radial-gradient(ellipse 46% 42% at 50% 8%, rgba(52, 211, 153, 0.1), transparent 70%),
+        radial-gradient(ellipse 45% 42% at 92% 12%, rgba(167, 139, 250, 0.13), transparent 70%);
     }
 
     .tabular { font-variant-numeric: tabular-nums; }
@@ -197,29 +196,29 @@
       color: var(--amber);
     }
 
-    /* Layout Utama Bento */
+    /* Grid Bento 3 x 3 */
     .dashboard {
       flex: 1;
       min-height: 0;
       display: flex;
       flex-direction: column;
-      gap: 9px;
+      gap: 8px;
     }
 
     .row-top {
-      flex: 1.32;
+      flex: 1.24;
       min-height: 0;
       display: grid;
-      grid-template-columns: 1.08fr 1.08fr 0.94fr;
-      gap: 9px;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 8px;
     }
 
     .row-bottom {
-      flex: 0.92;
+      flex: 0.98;
       min-height: 0;
       display: grid;
-      grid-template-columns: 0.85fr 1.35fr;
-      gap: 9px;
+      grid-template-columns: 0.9fr 0.92fr 1.28fr;
+      gap: 8px;
     }
 
     .card {
@@ -228,7 +227,7 @@
       flex-direction: column;
       min-width: 0;
       min-height: 0;
-      padding: 10px 12px;
+      padding: 9px 11px;
       border-radius: var(--radius);
       background: var(--surface);
       border: 1px solid var(--border);
@@ -247,40 +246,66 @@
       gap: 6px;
       margin-bottom: 6px;
       flex-shrink: 0;
+      min-width: 0;
+    }
+
+    .card-head-right {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      min-width: 0;
     }
 
     .card-label {
       display: inline-flex;
       align-items: center;
-      gap: 6px;
+      gap: 5px;
       font-size: 11px;
       font-weight: 700;
       letter-spacing: 0.08em;
       text-transform: uppercase;
       color: var(--muted);
+      white-space: nowrap;
+      flex-shrink: 0;
     }
 
     .card-sub {
-      font-size: 11px;
+      font-size: 10.5px;
       color: var(--muted);
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
     }
 
-    /* Gauge + Sparkline Cards (CPU & RAM) */
+    .temp-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      padding: 2px 7px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 800;
+      border: 1px solid rgba(52, 211, 153, 0.32);
+      background: rgba(52, 211, 153, 0.12);
+      color: var(--emerald);
+      white-space: nowrap;
+      flex-shrink: 0;
+      transition: color 0.3s ease, border-color 0.3s ease, background 0.3s ease;
+    }
+
+    /* Gauge + Sparkline Cards (CPU, GPU, RAM) */
     .metric-body {
       flex: 1;
       min-height: 0;
       display: flex;
       align-items: center;
-      gap: 10px;
+      gap: 9px;
     }
 
     .gauge-wrap {
       position: relative;
       height: 100%;
-      max-height: 108px;
+      max-height: 104px;
       aspect-ratio: 1 / 1;
       flex-shrink: 0;
       display: grid;
@@ -319,14 +344,14 @@
     }
 
     .gauge-val {
-      font-size: 20px;
+      font-size: 19px;
       font-weight: 800;
       line-height: 1;
       letter-spacing: -0.02em;
     }
 
     .gauge-unit {
-      font-size: 9px;
+      font-size: 8.5px;
       color: var(--dim);
       text-transform: uppercase;
       letter-spacing: 0.08em;
@@ -340,12 +365,12 @@
       display: flex;
       flex-direction: column;
       justify-content: space-between;
-      gap: 6px;
+      gap: 5px;
     }
 
     .spark-box {
       flex: 1;
-      min-height: 36px;
+      min-height: 32px;
       border-radius: 9px;
       background: rgba(6, 9, 15, 0.45);
       border: 1px solid rgba(255, 255, 255, 0.05);
@@ -363,7 +388,7 @@
       display: flex;
       align-items: flex-end;
       gap: 2px;
-      height: 22px;
+      height: 20px;
       padding: 2px 4px;
       border-radius: 7px;
       background: rgba(6, 9, 15, 0.4);
@@ -379,29 +404,42 @@
       transition: height 0.4s ease, background 0.3s ease;
     }
 
-    .ram-detail-row {
+    .detail-row {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      font-size: 11px;
+      gap: 4px;
+      font-size: 10.5px;
       color: var(--muted);
+      padding: 0 2px;
+      white-space: nowrap;
+      overflow: hidden;
+    }
+
+    .gpu-model {
+      font-size: 10.5px;
+      font-weight: 600;
+      color: var(--muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
       padding: 0 2px;
     }
 
-    /* Network & Disk I/O Card */
+    /* I/O & Jaringan */
     .io-list {
       flex: 1;
       display: flex;
       flex-direction: column;
       justify-content: space-between;
-      gap: 6px;
+      gap: 5px;
       min-height: 0;
     }
 
     .io-group {
       display: flex;
       flex-direction: column;
-      gap: 5px;
+      gap: 4px;
     }
 
     .io-divider {
@@ -413,27 +451,29 @@
     .io-item {
       display: flex;
       flex-direction: column;
-      gap: 3px;
+      gap: 2px;
     }
 
     .io-row {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      font-size: 12px;
+      gap: 4px;
     }
 
     .io-name {
       display: inline-flex;
       align-items: center;
-      gap: 5px;
+      gap: 4px;
       color: var(--muted);
-      font-size: 11px;
+      font-size: 10.5px;
+      white-space: nowrap;
     }
 
     .io-val {
-      font-size: 12px;
+      font-size: 11px;
       font-weight: 700;
+      white-space: nowrap;
     }
 
     .mini-track {
@@ -457,16 +497,9 @@
       display: flex;
       flex-direction: column;
       justify-content: center;
-      gap: 7px;
+      gap: 6px;
       overflow-y: auto;
       padding-right: 2px;
-    }
-
-    .drives-list.multi {
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      align-content: start;
-      gap: 7px;
     }
 
     .drive-item {
@@ -481,16 +514,13 @@
       justify-content: space-between;
       align-items: center;
       gap: 4px;
-      margin-bottom: 4px;
+      margin-bottom: 3px;
     }
 
     .drive-name {
-      font-size: 12px;
+      font-size: 11.5px;
       font-weight: 700;
       color: var(--text);
-      display: inline-flex;
-      align-items: center;
-      gap: 4px;
     }
 
     .drive-pct {
@@ -499,7 +529,7 @@
     }
 
     .drive-track {
-      height: 6px;
+      height: 5px;
       border-radius: 999px;
       background: rgba(255, 255, 255, 0.08);
       overflow: hidden;
@@ -513,8 +543,8 @@
     }
 
     .drive-cap {
-      margin-top: 3px;
-      font-size: 10px;
+      margin-top: 2px;
+      font-size: 9.5px;
       color: var(--muted);
     }
 
@@ -523,13 +553,14 @@
       display: inline-flex;
       align-items: center;
       gap: 4px;
-      padding: 2px 8px;
+      padding: 2px 7px;
       border-radius: 999px;
       font-size: 10px;
       font-weight: 700;
       border: 1px solid rgba(251, 191, 36, 0.25);
       background: rgba(251, 191, 36, 0.1);
       color: var(--amber);
+      white-space: nowrap;
     }
 
     .ctrl-badge.open {
@@ -543,7 +574,7 @@
       min-height: 0;
       display: grid;
       grid-template-columns: 1fr 1px 0.34fr;
-      gap: 8px;
+      gap: 7px;
       align-items: stretch;
       transition: opacity 0.2s ease;
     }
@@ -554,7 +585,7 @@
       display: grid;
       grid-template-columns: repeat(3, minmax(0, 1fr));
       grid-template-rows: repeat(2, minmax(0, 1fr));
-      gap: 6px;
+      gap: 5px;
     }
 
     .ctrl-sep {
@@ -565,26 +596,26 @@
     .ctrl-sys-col {
       display: grid;
       grid-template-rows: repeat(2, minmax(0, 1fr));
-      gap: 6px;
+      gap: 5px;
     }
 
     .dock-btn {
       display: flex;
       align-items: center;
       justify-content: center;
-      gap: 6px;
+      gap: 5px;
       min-height: 36px;
-      padding: 4px 6px;
+      padding: 4px 5px;
       border-radius: 10px;
       background: rgba(255, 255, 255, 0.055);
       border: 1px solid rgba(255, 255, 255, 0.08);
       color: var(--text);
-      font-size: 11px;
+      font-size: 10.5px;
       font-weight: 600;
       cursor: pointer;
       user-select: none;
       touch-action: manipulation;
-      transition: transform 0.08s ease, background 0.15s ease, border-color 0.15s ease;
+      transition: transform 0.08s ease, background 0.15s ease;
     }
 
     .dock-btn svg { flex-shrink: 0; }
@@ -619,31 +650,37 @@
       }
     }
 
-    /* Layar Pendek Landscape (mis. 720x360) */
-    @media (max-height: 410px) and (orientation: landscape) {
-      body { gap: 7px; }
-      .dashboard, .row-top, .row-bottom { gap: 7px; }
-      .topbar { min-height: 32px; padding: 3px 9px; }
-      .card { padding: 8px 10px; border-radius: 12px; }
-      .gauge-wrap { max-height: 86px; }
-      .gauge-val { font-size: 17px; }
-      .clock-time { font-size: 14px; }
-      .dock-btn { min-height: 32px; font-size: 10.5px; gap: 4px; }
-      .core-strip { height: 18px; }
+    @media (max-width: 860px) and (orientation: landscape) {
+      .ctrl-dock .dock-btn {
+        flex-direction: column;
+        gap: 2px;
+        font-size: 9.5px;
+        padding: 3px 2px;
+      }
     }
 
-    /* Mode Portrait / Layar Sempit */
+    @media (max-height: 410px) and (orientation: landscape) {
+      body { gap: 6px; }
+      .dashboard, .row-top, .row-bottom { gap: 6px; }
+      .topbar { min-height: 31px; padding: 3px 8px; }
+      .card { padding: 7px 9px; border-radius: 12px; }
+      .card-head { margin-bottom: 4px; }
+      .gauge-wrap { max-height: 82px; }
+      .gauge-val { font-size: 16px; }
+      .clock-time { font-size: 14px; }
+      .dock-btn { min-height: 32px; }
+      .core-strip { height: 17px; }
+    }
+
     @media (max-width: 640px), (orientation: portrait) {
-      .topbar {
-        grid-template-columns: 1fr auto;
-      }
+      .topbar { grid-template-columns: 1fr auto; }
       .top-center { display: none; }
       .row-top, .row-bottom {
         grid-template-columns: 1fr;
         flex: none;
       }
-      .metric-body { min-height: 108px; }
-      .gauge-wrap { width: 96px; height: 96px; }
+      .metric-body { min-height: 106px; }
+      .gauge-wrap { width: 94px; height: 94px; }
       .ctrl-dock {
         grid-template-columns: 1fr;
         gap: 8px;
@@ -653,8 +690,7 @@
         grid-template-columns: repeat(2, 1fr);
         grid-template-rows: auto;
       }
-      .dock-btn { min-height: 44px; font-size: 12px; }
-      .drives-list.multi { grid-template-columns: 1fr; }
+      .dock-btn { min-height: 44px; font-size: 12px; flex-direction: row; }
     }
 
     /* Modal PIN & Konfirmasi */
@@ -698,16 +734,8 @@
       gap: 6px;
     }
 
-    .modal-title {
-      font-size: 14px;
-      font-weight: 700;
-    }
-
-    .modal-desc {
-      font-size: 12px;
-      color: var(--muted);
-      line-height: 1.45;
-    }
+    .modal-title { font-size: 14px; font-weight: 700; }
+    .modal-desc { font-size: 12px; color: var(--muted); line-height: 1.45; }
 
     .pin-display {
       width: 100%;
@@ -771,14 +799,10 @@
       margin-top: 6px;
     }
 
-    .modal-actions .dock-btn { flex: 1; min-height: 36px; }
+    .modal-actions .dock-btn { flex: 1; min-height: 36px; flex-direction: row; }
 
-    /* PIN Modal 2 Kolom untuk Layar Pendek Landscape */
     @media (max-height: 460px) and (orientation: landscape) {
-      .modal.pin-modal-box {
-        max-width: 440px;
-        padding: 12px 14px;
-      }
+      .modal.pin-modal-box { max-width: 440px; padding: 12px 14px; }
       .pin-layout {
         display: grid;
         grid-template-columns: 1fr 1.15fr;
@@ -812,7 +836,6 @@
     .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
     .toast.err { border-color: rgba(248, 113, 113, 0.45); color: #fecaca; }
 
-    /* Scrollbar halus bila drive sangat banyak */
     .drives-list::-webkit-scrollbar { width: 4px; }
     .drives-list::-webkit-scrollbar-thumb { background: rgba(255, 255, 255, 0.14); border-radius: 999px; }
   </style>
@@ -858,7 +881,7 @@
   </header>
 
   <main class="dashboard">
-    <!-- Baris Atas: CPU, RAM, Network & Disk I/O -->
+    <!-- Baris Atas: CPU, GPU, RAM -->
     <section class="row-top">
       <!-- CPU -->
       <article class="card">
@@ -869,7 +892,15 @@
             </svg>
             CPU
           </span>
-          <span class="card-sub tabular" id="cpu-sub">-- GHz</span>
+          <div class="card-head-right">
+            <span class="card-sub tabular" id="cpu-sub">-- GHz</span>
+            <span class="temp-pill tabular" id="cpu-temp-pill" style="display:none;" title="Suhu CPU (ACPI Thermal Zone)">
+              <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M14 14.76V3.5a2.5 2.5 0 0 0-5 0v11.26a4.5 4.5 0 1 0 5 0Z" />
+              </svg>
+              <span id="cpu-temp-val">--°C</span>
+            </span>
+          </div>
         </div>
 
         <div class="metric-body">
@@ -904,6 +935,54 @@
               </svg>
             </div>
             <div class="core-strip" id="cpu-cores" title="Beban per thread CPU"></div>
+          </div>
+        </div>
+      </article>
+
+      <!-- GPU (Beban & Model Bawaan Windows) -->
+      <article class="card">
+        <div class="card-head">
+          <span class="card-label">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#34d399" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="2" y="6" width="20" height="12" rx="2" /><circle cx="9" cy="12" r="3" /><path d="M16 9h3M16 12h3M16 15h3" />
+            </svg>
+            GPU
+          </span>
+          <span class="card-sub">Windows</span>
+        </div>
+
+        <div class="metric-body">
+          <div class="gauge-wrap">
+            <svg class="gauge-svg" viewBox="0 0 96 96">
+              <defs>
+                <linearGradient id="gpuGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                  <stop id="gpu-g1" offset="0%" stop-color="#34d399" />
+                  <stop id="gpu-g2" offset="100%" stop-color="#2dd4bf" />
+                </linearGradient>
+              </defs>
+              <circle class="gauge-track" cx="48" cy="48" r="38" stroke-dasharray="179.07 238.76" transform="rotate(135 48 48)" />
+              <circle id="gpu-arc" class="gauge-fill" cx="48" cy="48" r="38" stroke="url(#gpuGrad)" stroke-dasharray="179.07 238.76" stroke-dashoffset="179.07" transform="rotate(135 48 48)" />
+            </svg>
+            <div class="gauge-center tabular">
+              <div class="gauge-val" id="gpu-val" style="color:#34d399;">--%</div>
+              <div class="gauge-unit">Beban</div>
+            </div>
+          </div>
+
+          <div class="metric-side">
+            <div class="spark-box">
+              <svg class="spark-svg" viewBox="0 0 120 40" preserveAspectRatio="none">
+                <defs>
+                  <linearGradient id="gpuAreaGrad" x1="0" y1="0" x2="0" y2="1">
+                    <stop id="gpu-area-stop" offset="0%" stop-color="#34d399" stop-opacity="0.34" />
+                    <stop offset="100%" stop-color="#34d399" stop-opacity="0" />
+                  </linearGradient>
+                </defs>
+                <polygon id="gpu-area" fill="url(#gpuAreaGrad)" points="0,40 120,40" />
+                <polyline id="gpu-line" fill="none" stroke="#34d399" stroke-width="2" stroke-linejoin="round" points="" />
+              </svg>
+            </div>
+            <div class="gpu-model" id="gpu-name" title="">Integrated Graphics</div>
           </div>
         </div>
       </article>
@@ -951,15 +1030,18 @@
                 <polyline id="ram-line" fill="none" stroke="#a78bfa" stroke-width="2" stroke-linejoin="round" points="" />
               </svg>
             </div>
-            <div class="ram-detail-row tabular">
+            <div class="detail-row tabular">
               <span>Tersedia</span>
               <strong id="ram-free" style="color:var(--text);">-- GB</strong>
             </div>
           </div>
         </div>
       </article>
+    </section>
 
-      <!-- Jaringan & Disk I/O -->
+    <!-- Baris Bawah: I/O & Jaringan, Penyimpanan, Kontrol Laptop -->
+    <section class="row-bottom">
+      <!-- I/O & Jaringan -->
       <article class="card">
         <div class="card-head">
           <span class="card-label">
@@ -975,8 +1057,8 @@
             <div class="io-item">
               <div class="io-row">
                 <span class="io-name">
-                  <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#fbbf24" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12l7 7 7-7"/></svg>
-                  Download
+                  <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="#fbbf24" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12l7 7 7-7"/></svg>
+                  DL
                 </span>
                 <span class="io-val" id="net-dl" style="color:#fbbf24;">--</span>
               </div>
@@ -986,8 +1068,8 @@
             <div class="io-item">
               <div class="io-row">
                 <span class="io-name">
-                  <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#fb923c" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg>
-                  Upload
+                  <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="#fb923c" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg>
+                  UL
                 </span>
                 <span class="io-val" id="net-ul" style="color:#fb923c;">--</span>
               </div>
@@ -1001,8 +1083,8 @@
             <div class="io-item">
               <div class="io-row">
                 <span class="io-name">
-                  <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#34d399" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 17h16M12 3v10m-4-4 4 4 4-4"/></svg>
-                  Disk Read
+                  <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="#34d399" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 17h16M12 3v10m-4-4 4 4 4-4"/></svg>
+                  Read
                 </span>
                 <span class="io-val" id="disk-r" style="color:#34d399;">--</span>
               </div>
@@ -1012,8 +1094,8 @@
             <div class="io-item">
               <div class="io-row">
                 <span class="io-name">
-                  <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#2dd4bf" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 17h16M12 13V3m-4 4 4-4 4 4"/></svg>
-                  Disk Write
+                  <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="#2dd4bf" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 17h16M12 13V3m-4 4 4-4 4 4"/></svg>
+                  Write
                 </span>
                 <span class="io-val" id="disk-w" style="color:#2dd4bf;">--</span>
               </div>
@@ -1022,10 +1104,7 @@
           </div>
         </div>
       </article>
-    </section>
 
-    <!-- Baris Bawah: Penyimpanan & Kontrol Laptop -->
-    <section class="row-bottom">
       <!-- Penyimpanan -->
       <article class="card">
         <div class="card-head">
@@ -1033,7 +1112,7 @@
             <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#34d399" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
               <ellipse cx="12" cy="5" rx="8" ry="3" /><path d="M4 5v14c0 1.66 3.58 3 8 3s8-1.34 8-3V5" /><path d="M4 12c0 1.66 3.58 3 8 3s8-1.34 8-3" />
             </svg>
-            Penyimpanan
+            Storage
           </span>
           <span class="card-sub tabular" id="drives-count">--</span>
         </div>
@@ -1047,7 +1126,7 @@
             <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#e2e8f0" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
               <path d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6" />
             </svg>
-            Kontrol Laptop
+            Kontrol
           </span>
           <span class="ctrl-badge tabular" id="ctrl-badge">Terkunci</span>
         </div>
@@ -1149,6 +1228,7 @@
     const ARC_LEN = 179.07;
     const SPARK_LEN = 32;
     const cpuHist = Array(SPARK_LEN).fill(0);
+    const gpuHist = Array(SPARK_LEN).fill(0);
     const ramHist = Array(SPARK_LEN).fill(0);
     const driveNodes = new Map();
     let lastDriveSig = '';
@@ -1200,7 +1280,6 @@
       return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
     }
 
-    // Fullscreen API + fallback
     function getFullscreenEl() {
       return document.fullscreenElement || document.webkitFullscreenElement || null;
     }
@@ -1241,7 +1320,6 @@
     document.addEventListener('fullscreenchange', updateFullscreenIcon);
     document.addEventListener('webkitfullscreenchange', updateFullscreenIcon);
 
-    // Wake Lock hanya berjalan di konteks aman (HTTPS / localhost)
     async function tryWakeLock() {
       if (window.isSecureContext && 'wakeLock' in navigator) {
         try {
@@ -1487,7 +1565,7 @@
       }
     });
 
-    // Visualisasi Metrik
+    // Helper warna & grafik
     function loadColorPair(pct, normalA, normalB) {
       if (pct >= 90) return ['#ef4444', '#f87171'];
       if (pct >= 72) return ['#f59e0b', '#fbbf24'];
@@ -1516,6 +1594,57 @@
       }).join(' ');
       document.getElementById(lineId).setAttribute('points', pts);
       document.getElementById(areaId).setAttribute('points', `0,40 ${pts} 120,40`);
+    }
+
+    function updateCpuTemp(tempC) {
+      const pill = document.getElementById('cpu-temp-pill');
+      const valEl = document.getElementById('cpu-temp-val');
+      if (tempC == null) {
+        pill.style.display = 'none';
+        return;
+      }
+      pill.style.display = 'inline-flex';
+      valEl.textContent = `${Math.round(tempC)}°C`;
+      if (tempC >= 80) {
+        pill.style.color = '#f87171';
+        pill.style.background = 'rgba(248, 113, 113, 0.14)';
+        pill.style.borderColor = 'rgba(248, 113, 113, 0.36)';
+      } else if (tempC >= 65) {
+        pill.style.color = '#fbbf24';
+        pill.style.background = 'rgba(251, 191, 36, 0.13)';
+        pill.style.borderColor = 'rgba(251, 191, 36, 0.34)';
+      } else {
+        pill.style.color = '#34d399';
+        pill.style.background = 'rgba(52, 211, 153, 0.12)';
+        pill.style.borderColor = 'rgba(52, 211, 153, 0.32)';
+      }
+    }
+
+    function shortGpuName(raw) {
+      if (!raw) return 'Integrated Graphics';
+      return raw
+        .replace(/^Intel\(R\)\s+/i, 'Intel ')
+        .replace(/^AMD Radeon\(TM\)\s+/i, 'Radeon ')
+        .replace(/\s+Graphics$/i, '');
+    }
+
+    function updateGpuCard(gpu) {
+      const g = gpu || {};
+      const nameEl = document.getElementById('gpu-name');
+      nameEl.textContent = shortGpuName(g.name);
+      nameEl.title = g.name || '';
+
+      if (g.load_percent != null) {
+        const lp = Math.min(Math.max(g.load_percent, 0), 100);
+        const [c1] = loadColorPair(lp, '#34d399', '#2dd4bf');
+        updateGauge('gpu-arc', 'gpu-val', 'gpu-g1', 'gpu-g2', lp, '#34d399', '#2dd4bf');
+        document.getElementById('gpu-line').setAttribute('stroke', c1);
+        document.getElementById('gpu-area-stop').setAttribute('stop-color', c1);
+        pushSpark(gpuHist, lp, 'gpu-line', 'gpu-area');
+      } else {
+        document.getElementById('gpu-arc').setAttribute('stroke-dashoffset', ARC_LEN.toFixed(2));
+        document.getElementById('gpu-val').textContent = '--%';
+      }
     }
 
     function updateCoreBars(cores) {
@@ -1561,7 +1690,6 @@
       if (sig !== lastDriveSig) {
         wrap.replaceChildren();
         driveNodes.clear();
-        wrap.classList.toggle('multi', list.length >= 2);
         list.forEach(d => {
           const item = document.createElement('div');
           item.className = 'drive-item';
@@ -1626,11 +1754,15 @@
 
         // CPU
         document.getElementById('cpu-sub').textContent = data.cpu.freq_ghz
-          ? `${data.cpu.freq_ghz} GHz · ${data.cpu.cores.length}T`
-          : `${data.cpu.cores.length} Thread`;
+          ? `${data.cpu.freq_ghz} GHz`
+          : `${data.cpu.cores.length}T`;
+        updateCpuTemp(data.cpu.temp_c);
         updateGauge('cpu-arc', 'cpu-val', 'cpu-g1', 'cpu-g2', data.cpu.percent, '#38bdf8', '#2dd4bf');
         pushSpark(cpuHist, data.cpu.percent, 'cpu-line', 'cpu-area');
         updateCoreBars(data.cpu.cores);
+
+        // GPU
+        updateGpuCard(data.gpu);
 
         // RAM
         const freeGb = Math.max(0, data.ram.total_gb - data.ram.used_gb).toFixed(1);

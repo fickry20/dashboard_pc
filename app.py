@@ -1,8 +1,11 @@
 import ctypes
+from ctypes import wintypes
 import hmac
 import os
 import platform
+import re
 import secrets
+import subprocess
 import threading
 import time
 from flask import Flask, jsonify, render_template, request, session
@@ -20,6 +23,7 @@ MAX_FAILED_ATTEMPTS = 5
 LOCKOUT_SECONDS = 60
 
 IS_WINDOWS = platform.system() == "Windows"
+CREATE_NO_WINDOW = getattr(subprocess, "CREATE_NO_WINDOW", 0) if IS_WINDOWS else 0
 
 # Virtual-Key Codes Windows untuk Volume & Media
 VK_VOLUME_MUTE = 0xAD
@@ -38,8 +42,147 @@ if IS_WINDOWS:
     powrprof.SetSuspendState.argtypes = [ctypes.c_bool, ctypes.c_bool, ctypes.c_bool]
     powrprof.SetSuspendState.restype = ctypes.c_bool
 
+
+# Pembaca beban GPU bawaan Windows via PDH (mendukung Intel UHD/Iris & AMD Radeon)
+class PDH_FMT_COUNTERVALUE_UNION(ctypes.Union):
+    _fields_ = [
+        ("longValue", ctypes.c_long),
+        ("doubleValue", ctypes.c_double),
+        ("largeValue", ctypes.c_longlong),
+        ("AnsiStringValue", ctypes.c_char_p),
+        ("WideStringValue", ctypes.c_wchar_p),
+    ]
+
+
+class PDH_FMT_COUNTERVALUE(ctypes.Structure):
+    _fields_ = [
+        ("CStatus", wintypes.DWORD),
+        ("value", PDH_FMT_COUNTERVALUE_UNION),
+    ]
+
+
+class PDH_FMT_COUNTERVALUE_ITEM_W(ctypes.Structure):
+    _fields_ = [
+        ("szName", wintypes.LPWSTR),
+        ("FmtValue", PDH_FMT_COUNTERVALUE),
+    ]
+
+
+class WindowsGpuMonitor:
+    PDH_FMT_DOUBLE = 0x00000200
+    PDH_MORE_DATA = 0x800007D2
+    PDH_NO_DATA = 0x800007D5
+    ENG_RE = re.compile(r"engtype_([A-Za-z0-9_]+)", re.IGNORECASE)
+
+    def __init__(self):
+        self.supported = False
+        self.pdh = None
+        self.query = wintypes.HANDLE()
+        self.counter = wintypes.HANDLE()
+        if not IS_WINDOWS:
+            return
+        try:
+            self.pdh = ctypes.windll.pdh
+            self.pdh.PdhOpenQueryW.argtypes = [
+                wintypes.LPCWSTR,
+                ctypes.c_size_t,
+                ctypes.POINTER(wintypes.HANDLE),
+            ]
+            self.pdh.PdhOpenQueryW.restype = wintypes.DWORD
+
+            self.pdh.PdhAddEnglishCounterW.argtypes = [
+                wintypes.HANDLE,
+                wintypes.LPCWSTR,
+                ctypes.c_size_t,
+                ctypes.POINTER(wintypes.HANDLE),
+            ]
+            self.pdh.PdhAddEnglishCounterW.restype = wintypes.DWORD
+
+            self.pdh.PdhCollectQueryData.argtypes = [wintypes.HANDLE]
+            self.pdh.PdhCollectQueryData.restype = wintypes.DWORD
+
+            self.pdh.PdhGetFormattedCounterArrayW.argtypes = [
+                wintypes.HANDLE,
+                wintypes.DWORD,
+                ctypes.POINTER(wintypes.DWORD),
+                ctypes.POINTER(wintypes.DWORD),
+                ctypes.POINTER(PDH_FMT_COUNTERVALUE_ITEM_W),
+            ]
+            self.pdh.PdhGetFormattedCounterArrayW.restype = wintypes.DWORD
+
+            if self.pdh.PdhOpenQueryW(None, 0, ctypes.byref(self.query)) != 0:
+                return
+            status = self.pdh.PdhAddEnglishCounterW(
+                self.query,
+                r"\GPU Engine(*)\Utilization Percentage",
+                0,
+                ctypes.byref(self.counter),
+            )
+            if status != 0:
+                return
+            self.pdh.PdhCollectQueryData(self.query)
+            self.supported = True
+        except Exception:
+            self.supported = False
+
+    def read_load(self):
+        if not self.supported:
+            return None
+        try:
+            if self.pdh.PdhCollectQueryData(self.query) != 0:
+                return None
+            buf_size = wintypes.DWORD(0)
+            item_count = wintypes.DWORD(0)
+            status = self.pdh.PdhGetFormattedCounterArrayW(
+                self.counter,
+                self.PDH_FMT_DOUBLE,
+                ctypes.byref(buf_size),
+                ctypes.byref(item_count),
+                None,
+            )
+            if status == self.PDH_NO_DATA:
+                return 0.0
+            if status != self.PDH_MORE_DATA or buf_size.value == 0:
+                return None
+
+            raw_buf = ctypes.create_string_buffer(buf_size.value)
+            items_ptr = ctypes.cast(raw_buf, ctypes.POINTER(PDH_FMT_COUNTERVALUE_ITEM_W))
+            status = self.pdh.PdhGetFormattedCounterArrayW(
+                self.counter,
+                self.PDH_FMT_DOUBLE,
+                ctypes.byref(buf_size),
+                ctypes.byref(item_count),
+                items_ptr,
+            )
+            if status != 0:
+                return None
+
+            engine_totals = {}
+            for i in range(item_count.value):
+                item = items_ptr[i]
+                if item.FmtValue.CStatus not in (0, 1):
+                    continue
+                val = item.FmtValue.value.doubleValue
+                if val <= 0:
+                    continue
+                name = item.szName or ""
+                m = self.ENG_RE.search(name)
+                eng = m.group(1).lower() if m else "3d"
+                engine_totals[eng] = engine_totals.get(eng, 0.0) + val
+
+            if not engine_totals:
+                return 0.0
+            peak = min(max(engine_totals.values()), 100.0)
+            return round(peak, 1)
+        except Exception:
+            return None
+
+
 latest_stats = {}
 stats_lock = threading.Lock()
+latest_cpu_temp = None
+temp_lock = threading.Lock()
+gpu_name_cached = None
 failed_attempts = {}
 auth_lock = threading.Lock()
 
@@ -54,8 +197,89 @@ def format_uptime(seconds):
     return f"{hours}j {minutes}m"
 
 
+def detect_windows_gpu_name():
+    if not IS_WINDOWS:
+        return None
+    try:
+        proc = subprocess.run(
+            [
+                "powershell",
+                "-NoProfile",
+                "-Command",
+                "Get-CimInstance Win32_VideoController -ErrorAction SilentlyContinue | "
+                "Select-Object -ExpandProperty Name",
+            ],
+            capture_output=True,
+            text=True,
+            timeout=4.0,
+            creationflags=CREATE_NO_WINDOW,
+        )
+        if proc.returncode != 0:
+            return None
+        names = [
+            line.strip()
+            for line in proc.stdout.splitlines()
+            if line.strip() and "basic display" not in line.lower()
+        ]
+        return names[0] if names else None
+    except Exception:
+        return None
+
+
+def read_windows_acpi_cpu_temp():
+    if not IS_WINDOWS:
+        return None
+    ps_script = (
+        "$t = Get-CimInstance -Namespace root/cimv2 -ClassName Win32_PerfFormattedData_Counters_ThermalZoneInformation -ErrorAction SilentlyContinue | "
+        "Where-Object { $_.Temperature -gt 278 -and $_.Temperature -lt 395 } | "
+        "Select-Object -ExpandProperty Temperature; "
+        "if (-not $t) { "
+        "$t = Get-CimInstance -Namespace root/wmi -ClassName MSAcpi_ThermalZoneTemperature -ErrorAction SilentlyContinue | "
+        "ForEach-Object { $_.CurrentTemperature / 10.0 } | "
+        "Where-Object { $_ -gt 278 -and $_ -lt 395 } "
+        "}; "
+        "if ($t) { [math]::Round((($t | Measure-Object -Maximum).Maximum - 273.15), 1) }"
+    )
+    try:
+        proc = subprocess.run(
+            ["powershell", "-NoProfile", "-Command", ps_script],
+            capture_output=True,
+            text=True,
+            timeout=3.0,
+            creationflags=CREATE_NO_WINDOW,
+        )
+        out = (proc.stdout or "").strip().replace(",", ".")
+        if proc.returncode != 0 or not out:
+            return None
+        val = float(out.splitlines()[-1])
+        if 10.0 <= val <= 120.0:
+            return round(val, 1)
+    except Exception:
+        return None
+    return None
+
+
+def acpi_temp_worker():
+    global latest_cpu_temp
+    consecutive_misses = 0
+    while True:
+        val = read_windows_acpi_cpu_temp()
+        with temp_lock:
+            latest_cpu_temp = val
+        if val is not None:
+            consecutive_misses = 0
+            time.sleep(3.0)
+        else:
+            consecutive_misses += 1
+            # Jika BIOS laptop tidak mengekspos ACPI thermal zone, cek ulang tiap 60 detik
+            time.sleep(60.0 if consecutive_misses >= 3 else 5.0)
+
+
 def collect_metrics():
-    global latest_stats
+    global latest_stats, gpu_name_cached
+    gpu_name_cached = detect_windows_gpu_name()
+    gpu_mon = WindowsGpuMonitor()
+
     psutil.cpu_percent(interval=None, percpu=True)
     prev_net = psutil.net_io_counters()
     prev_disk = psutil.disk_io_counters()
@@ -74,6 +298,7 @@ def collect_metrics():
         freq_ghz = round(cpu_freq.current / 1000, 2) if cpu_freq else None
 
         mem = psutil.virtual_memory()
+        gpu_load = gpu_mon.read_load()
 
         curr_net = psutil.net_io_counters()
         if curr_net and prev_net:
@@ -117,6 +342,9 @@ def collect_metrics():
             else None
         )
 
+        with temp_lock:
+            cpu_temp = latest_cpu_temp
+
         snapshot = {
             "hostname": platform.node(),
             "uptime": format_uptime(time.time() - psutil.boot_time()),
@@ -124,6 +352,11 @@ def collect_metrics():
                 "percent": round(cpu_percent, 1),
                 "cores": [round(c, 1) for c in cpu_per_core],
                 "freq_ghz": freq_ghz,
+                "temp_c": cpu_temp,
+            },
+            "gpu": {
+                "name": gpu_name_cached,
+                "load_percent": gpu_load,
             },
             "ram": {
                 "percent": round(mem.percent, 1),
@@ -207,7 +440,7 @@ def record_pin_attempt(ip, is_valid):
 
 MEDIA_VOLUME_MAP = {
     "vol_mute": (VK_VOLUME_MUTE, 1, "Audio mute / unmute"),
-    "vol_down": (VK_VOLUME_DOWN, 1, "Volume diturunkan"),  # ubah 1 ke 2/3 jika kurang besar
+    "vol_down": (VK_VOLUME_DOWN, 1, "Volume diturunkan"),
     "vol_up": (VK_VOLUME_UP, 1, "Volume dinaikkan"),
     "media_prev": (VK_MEDIA_PREV_TRACK, 1, "Media sebelumnya"),
     "media_play_pause": (VK_MEDIA_PLAY_PAUSE, 1, "Play / Pause dikirim"),
@@ -339,7 +572,40 @@ def control_action():
     return jsonify({"ok": False, "error": "Aksi tidak dikenali."}), 400
 
 
+@app.route("/manifest.json")
+def manifest():
+    return jsonify({
+        "name": "PC Dashboard",
+        "short_name": "PC Dash",
+        "start_url": "/",
+        "display": "fullscreen",
+        "orientation": "landscape",
+        "background_color": "#06090f",
+        "theme_color": "#06090f",
+        "icons": [
+            {
+                "src": "/icon.svg",
+                "sizes": "any",
+                "type": "image/svg+xml",
+            }
+        ],
+    })
+
+
+@app.route("/icon.svg")
+def app_icon():
+    svg = (
+        '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">'
+        '<rect width="128" height="128" rx="28" fill="#0b111c"/>'
+        '<circle cx="64" cy="64" r="38" fill="none" stroke="#1f2c3f" stroke-width="12"/>'
+        '<path d="M37 91 A38 38 0 1 1 91 91" fill="none" stroke="#38bdf8" stroke-width="12" stroke-linecap="round"/>'
+        '<circle cx="64" cy="64" r="8" fill="#34d399"/>'
+        '</svg>'
+    )
+    return app.response_class(svg, mimetype="image/svg+xml")
+
+
 if __name__ == "__main__":
-    worker = threading.Thread(target=collect_metrics, daemon=True)
-    worker.start()
+    threading.Thread(target=acpi_temp_worker, daemon=True).start()
+    threading.Thread(target=collect_metrics, daemon=True).start()
     app.run(host="0.0.0.0", port=5000, debug=False, threaded=True)
