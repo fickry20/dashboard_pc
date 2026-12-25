@@ -38,7 +38,6 @@ dashboard-pc/
 ├── app.py
 ├── templates/
 │   └── index.html
-├── .gitignore
 └── README.md
 ```
 
